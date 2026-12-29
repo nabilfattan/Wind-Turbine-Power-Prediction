@@ -1,6 +1,2 @@
-.local/
-data/T1.csv
-*.joblib
-__pycache__/
-*.pyc
-.venv/
+/.local/
+/.venv/

@@ -224,7 +224,6 @@ __marimo__/
 
 # Node.js
 node_modules/
-dist/
 dist-ssr/
 *.local
 npm-debug.log*
@@ -232,14 +231,9 @@ npm-debug.log*
 # Vercel
 .vercel/
 
-# Environment variables
-.env
+# Environment overrides
 .env.*
 !.env.example
-
-# Python virtual environment
-.venv/
-venv/
 
 # IDE
 .vscode/
@@ -249,16 +243,17 @@ venv/
 .DS_Store
 Thumbs.db
 
-# Research datasets
-research/data/raw/
-research/data/processed/
-
-# Temporary model experiments
-research/experiments/
-
-# Temporary precomputed predictions
+# Local datasets, exports and experiment outputs
+T1.csv
+/research/data/raw/
+/research/data/processed/
+/research/experiments/
 /public/pratinjau-5f/
-
-# Local model artifacts
+*.bin
 *.joblib
-/api/model/forest-5f.gz
+*.pkl
+*.pem
+*.key
+/api/model/*
+!/api/model/.gitkeep
+forest-5f.gz
