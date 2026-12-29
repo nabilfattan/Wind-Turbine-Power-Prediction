@@ -1,0 +1,57 @@
+arsip_asli,pilihan,lokasi
+output/Tahap 2/Analisis Wind Direction.png,pendukung,research/02-analysis/figures/arah-angin.png
+output/Tahap 2/Pengaruh arah angin terhadap performa.png,arsip saja,
+output/Tahap 2/Performance Ratio and Power Deviation.png,arsip saja,
+output/Tahap 2/Temporal Anomaly Analisis.png,pendukung,research/02-analysis/figures/anomali-waktu.png
+output/Tahap 2/Theorical Power Curve.png,utama,docs/figures/kurva-teoretis.png
+output/Tahap 2/Wind Speed Binning.png,pendukung,research/02-analysis/figures/kelompok-kecepatan.png
+output/Tahap 2/wind speed vs power anomali.png,arsip saja,
+output/Tahap 2/wind_speed_vs_power.png,arsip saja,
+output/Tahap 3/Analisis IQR Preprocessing Data.png,arsip saja,
+output/Tahap 3/Feature Engineering.png,pendukung,research/03-preprocessing/figures/fitur-siklis.png
+output/Tahap 3/Heatmap Monthly Wind Direction Analysis.png,arsip saja,
+output/Tahap 3/IQR Modified Preprocessing Data.png,pendukung,research/03-preprocessing/figures/modified-iqr.png
+output/Tahap 3/Monthly Data Distribution.png,pendukung,research/03-preprocessing/figures/pembagian-data.png
+output/Tahap 3/Monthly Wind Direction Analysis.png,arsip saja,
+output/Tahap 3/Wind Speed data split distribution.png,arsip saja,
+output/Tahap 3/Zero Power Percentage after Filtering.png,pendukung,research/03-preprocessing/figures/filter-daya-nol.png
+output/Tahap 3/Zero Power Percentage.png,arsip saja,
+output/Tahap 4/Model Decision Tree/Best Model Decision Tree.png,pendukung,research/04-training/figures/decision-tree.png
+output/Tahap 4/Model Decision Tree/Decision Tree Complexity Analysis.png,arsip saja,
+output/Tahap 4/Model Decision Tree/Decision Tree Structure.png,arsip saja,
+output/Tahap 4/Model Decision Tree/Feature Ablation Study Decision Tree.png,pendukung,research/04-training/figures/ablasi-fitur.png
+output/Tahap 4/Model Decision Tree/Feature Importance Decision Tree.png,arsip saja,
+output/Tahap 4/Model Decision Tree/Heatmap Decision Tree.png,arsip saja,
+output/Tahap 4/Model Decision Tree/Model Comparison Polynomial Linear Decision Tree.png,arsip saja,
+output/Tahap 4/Model Decision Tree/Power Curve Optimized Decision Tree (Dengan Input).png,arsip saja,
+output/Tahap 4/Model Decision Tree/RMSE per Wind Speed Region.png,arsip saja,
+output/Tahap 4/Model Decision Tree/Residual Comparison Decision Tree.png,arsip saja,
+output/Tahap 4/Polynomial Optimized/Figure_1.png,arsip saja,
+output/Tahap 4/Polynomial Optimized/Figure_2.png,arsip saja,
+output/Tahap 4/Polynomial Optimized/Figure_3.png,arsip saja,
+output/Tahap 4/Polynomial Optimized/Figure_4.png,pendukung,research/04-training/figures/polynomial.png
+output/Tahap 4/Polynomial/Analisis Kompleksitas Model Degree Lanjut.png,arsip saja,
+output/Tahap 4/Polynomial/Analisis Kompleksitas Model.png,arsip saja,
+output/Tahap 4/Polynomial/Hasil Evaluasi Model Polynomial Degree Lanjutan.png,arsip saja,
+output/Tahap 4/Polynomial/Hasil Evaluasi Model Polynomial.png,arsip saja,
+output/Tahap 4/Polynomial/Hasil Training Linear Regression.png,pendukung,research/04-training/figures/linear.png
+output/Tahap 4/Polynomial/Power Curve Comparison Degree Lanjut.png,arsip saja,
+output/Tahap 4/Random Forest/Model Comparison.png,utama,docs/figures/perbandingan-model.png
+output/Tahap 4/Random Forest/Random Forest Complexity Analysis.png,arsip saja,
+output/Tahap 4/Random Forest/Random Forest Feature Importance.png,pendukung,research/04-training/figures/kontribusi-fitur.png
+output/Tahap 4/Random Forest/Random Forest Hyperparameter Analysis.png,pendukung,research/04-training/figures/parameter-rf.png
+output/Tahap 4/Random Forest/Random Forest Model Evaluation.png,arsip saja,
+output/Tahap 4/Random Forest/Regional RMSE Comparison Decision Tree VS Random Forest.png,pendukung,research/04-training/figures/rmse-regional.png
+output/Tahap 5/Random Forest Error Test/Random Forest Comulative Error Distribution.png,pendukung,research/05-testing/figures/distribusi-kumulatif.png
+output/Tahap 5/Random Forest Error Test/Random Forest Error Distribution.png,arsip saja,
+output/Tahap 5/Random Forest Error Test/Random Forest Extreme Error Distribution.png,arsip saja,
+output/Tahap 5/Random Forest Error Test/Random Forest Residual Analysis.png,pendukung,research/05-testing/figures/residual.png
+output/Tahap 5/Testing Random Forest/Random Forest Actual VS Predicted.png,arsip saja,
+output/Tahap 5/Testing Random Forest/Random Forest Model Evaluation.png,arsip saja,
+output/Tahap 5/Testing Random Forest/Random Forest Testing Power Curve.png,utama,docs/figures/kurva-uji.png
+output/tahap5c/heatmap.png,arsip saja,
+output/tahap5c/regional.png,pendukung,research/05-testing/figures/galat-kecepatan.png
+output/tahap5c/timeline.png,arsip saja,
+output/tahap5def/5D_monthly.png,pendukung,research/05-testing/figures/galat-bulanan.png
+output/tahap5def/5E_comparison.png,utama,docs/figures/dampak-filter.png
+output/tahap5def/5F_final.png,arsip saja,

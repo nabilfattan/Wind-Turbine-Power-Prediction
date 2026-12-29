@@ -1,0 +1,15 @@
+.wt6-menunggu {
+  min-height: 0;
+  color: #41556e;
+  padding-top: 12px;
+}
+@media (max-width: 1060px) {
+  .wt6-menunggu {
+    min-height: 298px;
+  }
+}
+@media (max-width: 760px) {
+  .wt6-menunggu {
+    min-height: 316px;
+  }
+}
