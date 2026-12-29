@@ -1,12 +1,13 @@
 import { lazy, Suspense, useState } from 'react'
 import { ArrowRight, ArrowUpRight, Info } from 'lucide-react'
-import { Kurva } from './Kurva'
+import { Kurva } from './grafik/Kurva'
 import { Turbin } from './Turbin'
 import { ArahBulan } from './angin/ArahBulan'
 import { awal, bacaAngka, bulanIndonesia, namaArah, type Hasil } from './angin/prediksi'
 import { usePrediksi } from './angin/usePrediksi'
 import './App.css'
 
+const Evaluasi = lazy(() => import('./grafik/Evaluasi'))
 const Turbin3D = lazy(async () => {
   const { Turbin3D } = await import('./turbin3d/Turbin3D')
   return { default: Turbin3D }
@@ -17,69 +18,6 @@ const angka = new Intl.NumberFormat('id-ID', {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 })
-
-function Evaluasi() {
-  return (
-    <main className="evaluation wrap">
-      <h1>Evaluasi Model</h1>
-      <p>Random Forest · 6.594 data uji · Kondisi operasi normal</p>
-      <section className="summary">
-        <div>
-          RMSE<strong>98,05 kW</strong>
-        </div>
-        <div>
-          <h2>Apa arti angka ini?</h2>
-          <p>
-            RMSE merangkum besar kesalahan prediksi pada seluruh data uji.
-            Kesalahan yang besar lebih memengaruhi nilainya.
-          </p>
-        </div>
-      </section>
-      <div className="explain">
-        <section>
-          <h2>Daya terukur dan hasil prediksi</h2>
-          <p>
-            Daya terukur adalah daya yang dihasilkan turbin. Model memperkirakan
-            daya berdasarkan kecepatan angin, arah angin, dan bulan.
-            Semakin kecil selisih keduanya, semakin akurat prediksinya.
-          </p>
-          <h3>Batas penggunaan</h3>
-          <p>
-            Model memperkirakan daya saat turbin beroperasi normal. Gangguan,
-            perawatan, atau pembatasan daya dapat membuat hasil aktual berbeda.
-          </p>
-        </section>
-        <section>
-          <h2>Residual dan kecepatan angin</h2>
-          <p>
-            Residual adalah daya terukur dikurangi hasil prediksi. Jika nilainya
-            positif, prediksi terlalu rendah. Jika negatif, prediksi terlalu
-            tinggi.
-          </p>
-          <h3>Contoh perhitungan</h3>
-          <p>
-            Misalnya, turbin menghasilkan 2.300 kW dan model memperkirakan 2.200
-            kW. Residualnya +100 kW. Artinya, prediksi kurang 100 kW dari daya
-            yang terukur.
-          </p>
-        </section>
-      </div>
-      <aside className="insight">
-        <Info />
-        <p>
-          Pada kecepatan angin 8–12 m/s, kesalahan prediksi cenderung lebih besar.
-        </p>
-        <a
-          href={repo + '/tree/development/research'}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Lihat riset di GitHub <ArrowUpRight size={19} />
-        </a>
-      </aside>
-    </main>
-  )
-}
 
 function PanelHasil({ hasil }: { hasil: Hasil }) {
   return (
@@ -179,7 +117,9 @@ function App() {
         </div>
       </header>
       {evaluation ? (
-        <Evaluasi />
+        <Suspense fallback={<p className="wrap">Memuat evaluasi…</p>}>
+          <Evaluasi repo={repo} />
+        </Suspense>
       ) : (
         <main className="wrap">
           <div className="dashboard">
