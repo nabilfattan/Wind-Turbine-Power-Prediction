@@ -40,5 +40,8 @@ export function usePrediksi() {
       aktif.current = null
     }
   }, [minta])
-  return { hasil, memuat, galat, hitung }
+  const pesan = galat && hasil
+    ? galat + ' Angka dan kurva masih menunjukkan hasil terakhir yang berhasil.'
+    : galat
+  return { hasil, memuat, galat: pesan, hitung }
 }

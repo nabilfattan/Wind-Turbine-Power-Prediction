@@ -257,7 +257,8 @@ research/data/processed/
 research/experiments/
 
 # Temporary precomputed predictions
-public/pratinjau-5f/
+/public/pratinjau-5f/
 
-# Local Random Forest model for the prediction API
+# Local model artifacts
+*.joblib
 /api/model/forest-5f.gz

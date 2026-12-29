@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from 'react'
 import { ArrowRight, ArrowUpRight, Info } from 'lucide-react'
 import icons from '../public/icons.svg'
-import { Kurva } from './grafik/Kurva'
+import { KurvaSaatTerlihat } from './grafik/KurvaSaatTerlihat'
 import { Turbin } from './Turbin'
 import { ArahBulan } from './angin/ArahBulan'
 import { awal, bacaAngka, bulanIndonesia, namaArah, type Hasil } from './angin/prediksi'
@@ -206,9 +206,7 @@ function App() {
                   {memuat ? (
                     <p>Memuat data prediksi…</p>
                   ) : galat ? (
-                    <p role="alert">
-                      {galat}{hasil && ' Angka dan kurva masih menunjukkan hasil terakhir.'}
-                    </p>
+                    <p role="alert">{galat}</p>
                   ) : berubah ? (
                     <p className="pending">Hasil prediksi belum diperbarui.</p>
                   ) : (
@@ -218,7 +216,7 @@ function App() {
               </div>
             </section>
           </div>
-          {hasil && <Kurva hasil={hasil} />}
+          {hasil && <KurvaSaatTerlihat hasil={hasil} />}
         </main>
       )}
     </>

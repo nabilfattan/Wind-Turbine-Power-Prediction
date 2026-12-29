@@ -16,10 +16,25 @@ export default defineConfig({
         '*.{crt,pem}',
         '**/.git/**',
         '**/api/model/**',
+        '**/research/data/T1.csv',
+        '**/research/.local/**',
+        '**/research/.venv/**',
         '**/*.joblib',
         '**/*.bin',
       ],
     },
   },
   preview: { proxy },
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'three-core', test: /[\\/]three[\\/]build[\\/]three\.core\.js$/ },
+            { name: 'zrender', test: /[\\/]zrender[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
 })
