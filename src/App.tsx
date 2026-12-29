@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from 'react'
 import { ArrowRight, ArrowUpRight, Info } from 'lucide-react'
+import icons from '../public/icons.svg'
 import { Kurva } from './grafik/Kurva'
 import { Turbin } from './Turbin'
 import { ArahBulan } from './angin/ArahBulan'
@@ -109,7 +110,7 @@ function App() {
             </button>
             <a href={repo} target="_blank" rel="noopener noreferrer">
               <svg aria-hidden="true" width="28" height="28">
-                <use href="/icons.svg#github-icon" />
+                <use href={icons + '#github-icon'} />
               </svg>
               GitHub <ArrowUpRight size={16} />
             </a>
@@ -205,11 +206,13 @@ function App() {
                   {memuat ? (
                     <p>Memuat data prediksi…</p>
                   ) : galat ? (
-                    <p role="alert">{galat}</p>
+                    <p role="alert">
+                      {galat}{hasil && ' Angka dan kurva masih menunjukkan hasil terakhir.'}
+                    </p>
                   ) : berubah ? (
                     <p className="pending">Hasil prediksi belum diperbarui.</p>
                   ) : (
-                    <p>Pratinjau dari hasil model yang sudah dihitung.</p>
+                    <p>Prediksi dari model Random Forest 5F.</p>
                   )}
                 </div>
               </div>

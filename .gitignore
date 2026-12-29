@@ -258,3 +258,6 @@ research/experiments/
 
 # Temporary precomputed predictions
 public/pratinjau-5f/
+
+# Local Random Forest model for the prediction API
+/api/model/forest-5f.gz
