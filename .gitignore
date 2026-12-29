@@ -255,3 +255,6 @@ research/data/processed/
 
 # Temporary model experiments
 research/experiments/
+
+# Temporary precomputed predictions
+public/pratinjau-5f/
