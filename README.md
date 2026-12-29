@@ -1,26 +1,27 @@
 # Wind Turbine Power Prediction
 
-Estimate how much power a **3.6 MW wind turbine** could produce under normal operating conditions. Enter wind speed, wind direction and month to see the predicted output in kilowatts, its share of rated power and the power curve for those conditions.
+**[Open live demo ↗](https://wind-turbine-power-prediction.vercel.app/)** · [Model results](#model-results) · [Research](research/README.md) · [Local setup](#run-locally) · [Reproduce the model](#reproduce-the-model)
 
-[Try it locally](#run-locally) · [Model results](#model-results) · [Research and code](research/README.md) · [Reproduce the model](#reproduce-the-model)
+How much power could a **3.6 MW turbine** produce at a given wind speed? Change the wind direction or month and see the estimated output, its share of rated power and the full power curve.
 
-![Prediction dashboard showing a 3D turbine, wind controls, a 2,234.55 kW prediction and its position on the power curve](docs/screenshots/prediction.png)
+[![Open the prediction dashboard showing an east wind at 10 m/s and a May estimate of 2,234.55 kW](docs/screenshots/prediction.png)](https://wind-turbine-power-prediction.vercel.app/)
 
 ## Explore a prediction
 
-The interface is in Indonesian. Start with **10 m/s**, **90°** (wind from the east) and **Mei** (May). Select **Prediksi daya** to get **2,234.55 kW**, or **62.07%** of rated power.
+The [dashboard](https://wind-turbine-power-prediction.vercel.app/) opens in Indonesian. Keep the wind at **10 m/s from the east (90°)**. Change **Bulan** from **Mei** to **Desember**, then select **Prediksi daya**.
 
-| Control | Accepted values | What changes |
-| --- | --- | --- |
-| Kecepatan angin | 0–25 m/s in 0.1 m/s steps | The rotor animation and the selected point on the curve |
-| Arah angin | 0–360° in whole degrees | The incoming wind direction. Both 0° and 360° mean north |
-| Bulan | January–December | The seasonal input to the model |
+| Month | Estimated output | Share of rated power |
+| --- | ---: | ---: |
+| May | 2,234.55 kW | 62.07% |
+| December | 2,432.95 kW | 67.58% |
 
-The 3D view responds as you edit speed and direction. The result and curve update together when you submit. If a request fails, the dashboard keeps the last successful result and offers **Coba lagi** (Retry). On mobile, the chart loads as you scroll toward it. **Fokus 8–12 m/s** zooms in on the curve through 12 m/s without requesting a new prediction.
+The **198.40 kW** difference reflects seasonal patterns the model learned from one year of observations. It does not establish that changing the month causes higher output.
+
+The 3D turbine responds as you adjust speed (0–25 m/s) and direction (0–360°). Submit to update both the prediction and curve. **Fokus 8–12 m/s** zooms into the steep part of the curve. Open **Evaluasi Model** to see where the estimates deviate most from measured power.
 
 ## Model results
 
-The model was trained on 2018 turbine SCADA records. On **6,594 held-out observations** that passed the operating-condition filters, the mean absolute error was **62.16 kW**. Error was higher in the 8–12 m/s range, where power changes rapidly with wind speed.
+A random forest trained on 2018 turbine SCADA records estimates potential output under normal operating conditions. On **6,594 held-out observations** that passed the operating-condition filters, the mean absolute error was **62.16 kW**. Error was higher in the 8–12 m/s range, where power changes rapidly with wind speed.
 
 | Test group | Observations | MAE (kW) | RMSE (kW) | R² |
 | --- | ---: | ---: | ---: | ---: |
@@ -51,7 +52,7 @@ Within each month, days 12–15 were reserved for validation and days 17–20 fo
 | Decision tree | 100.97 |
 | **Random forest** | **94.06** |
 
-The selected forest uses 200 trees, a minimum of 10 samples per leaf and 80% of features per split. All splits cover the same year. Performance on a different turbine or a future year remains unverified.
+A search across 96 random forest configurations reduced validation RMSE by **6.84%** relative to the best decision tree. The selected forest uses 200 trees, a minimum of 10 samples per leaf and 80% of features per split. All splits cover the same year. Performance on a different turbine or a future year remains unverified.
 
 <details>
 <summary>View the original research figures</summary>
@@ -63,6 +64,10 @@ The selected forest uses 200 trees, a minimum of 10 samples per leaf and 80% of 
 ![Measured and predicted power across wind speeds on the test set](docs/figures/kurva-uji.png)
 
 </details>
+
+## How the demo works
+
+React and TypeScript send the three inputs to a Python function on Vercel. The function evaluates the exported forest on a grid of 251 wind speeds. One response supplies both the selected estimate and the ECharts curve. Three.js renders the turbine in the browser. The evaluation tab loads saved test predictions on demand.
 
 ## Run locally
 
@@ -180,6 +185,6 @@ If you have the 12 archived preview tables, run `python tools/cek_kurva.py "path
 
 ## Data use and deployment
 
-Kaggle lists the dataset license as **Unknown**. The repository includes 6,594 evaluation rows with measured power, speed, month and model predictions. Browsers receive those rows when visitors open the evaluation tab. Confirm redistribution rights with the data owner before deploying the dashboard. See [dataset provenance and checksum](research/data/README.md).
+Kaggle lists the dataset license as **Unknown**. The repository includes 6,594 evaluation rows with measured power, speed, month and model predictions. Browsers receive those rows when visitors open the evaluation tab. Redistribution rights for these records remain unconfirmed. See [dataset provenance and checksum](research/data/README.md).
 
-Provision the exported forest privately on the Python server and route `POST /api/predict` to it. Keep the model and raw training data out of the frontend build.
+The [live demo](https://wind-turbine-power-prediction.vercel.app/) serves `POST /api/predict` through a Vercel Python Function. The server uses a separate model file. The frontend build excludes the model and raw training file.
