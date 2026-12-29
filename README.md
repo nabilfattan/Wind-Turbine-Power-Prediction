@@ -1,52 +1,130 @@
-# Prediksi Daya Turbin Angin
+# Wind Turbine Power Prediction
 
-Aplikasi ini memakai Random Forest 5F untuk memperkirakan daya turbin saat beroperasi normal. Hasil ditampilkan dalam kilowatt (kW), persentase terhadap daya nominal 3.600 kW, dan kurva daya berisi 251 titik.
+Estimate how much power a **3.6 MW wind turbine** could produce under normal operating conditions. Enter wind speed, wind direction and month to see the predicted output in kilowatts, its share of rated power and the power curve for those conditions.
 
-## Menggunakan aplikasi
+[Try it locally](#run-locally) · [Model results](#model-results) · [Research and code](research/README.md) · [Reproduce the model](#reproduce-the-model)
 
-Pada tab **Prediksi**, isi kecepatan angin (0–25 m/s, maksimal satu desimal), arah asal angin (bilangan bulat 0–360°), dan bulan. Turbin 3D langsung mengikuti kecepatan dan arah yang valid. Klik **Prediksi daya** untuk memperbarui angka dan kurva bersama-sama. Jika permintaan gagal, aplikasi mempertahankan hasil terakhir hingga permintaan berikutnya berhasil.
+![Prediction dashboard showing a 3D turbine, wind controls, a 2,234.55 kW prediction and its position on the power curve](docs/screenshots/prediction.png)
 
-**Fokus 8–12 m/s** memperbesar bagian kurva hingga 12 m/s tanpa menghitung ulang. Di ponsel, kode grafik baru dimuat saat area kurva mendekati layar.
+## Explore a prediction
 
-## Evaluasi dan batas penggunaan
+The interface is in Indonesian. Start with **10 m/s**, **90°** (wind from the east) and **Mei** (May). Select **Prediksi daya** to get **2,234.55 kW**, or **62.07%** of rated power.
 
-Tab **Evaluasi Model** membandingkan daya terukur dengan prediksi. Residual positif berarti model memperkirakan daya terlalu rendah. Setelah penyaringan kondisi operasi, 6.594 dari 6.866 pengamatan uji digunakan.
+| Control | Accepted values | What changes |
+| --- | --- | --- |
+| Kecepatan angin | 0–25 m/s in 0.1 m/s steps | The rotor animation and the selected point on the curve |
+| Arah angin | 0–360° in whole degrees | The incoming wind direction. Both 0° and 360° mean north |
+| Bulan | January–December | The seasonal input to the model |
 
-| Kelompok data uji | Pengamatan | RMSE (kW) | MAE (kW) | R² |
+The 3D view responds as you edit speed and direction. The result and curve update together when you submit. If a request fails, the dashboard keeps the last successful result and offers **Coba lagi** (Retry). On mobile, the chart loads as you scroll toward it. **Fokus 8–12 m/s** zooms in on the curve through 12 m/s without requesting a new prediction.
+
+## Model results
+
+The model was trained on 2018 turbine SCADA records. On **6,594 held-out observations** that passed the operating-condition filters, the mean absolute error was **62.16 kW**. Error was higher in the 8–12 m/s range, where power changes rapidly with wind speed.
+
+| Test group | Observations | MAE (kW) | RMSE (kW) | R² |
 | --- | ---: | ---: | ---: | ---: |
-| Semua yang lolos penyaringan | 6.594 | 98,05 | 62,16 | 0,9949 |
-| 8 ≤ kecepatan < 12 m/s | 1.796 | 146,24 | 110,14 | 0,9343 |
+| Normal-operation subset | 6,594 | 62.16 | 98.05 | 0.9949 |
+| Normal operation, 8 ≤ speed < 12 m/s | 1,796 | 110.14 | 146.24 | 0.9343 |
+| Full test set, including excluded observations | 6,866 | 110.07 | 310.80 | 0.9481 |
 
-MAE menunjukkan rata-rata besar kesalahan. RMSE memberi bobot lebih besar pada kesalahan yang besar. R² mengukur seberapa baik model menjelaskan variasi daya. Kesalahan cenderung lebih besar pada rentang filter. Angka ini merangkum data uji dan tidak menjamin akurasi setiap prediksi, terutama saat terjadi gangguan, perawatan, atau pembatasan daya.
+MAE measures the average absolute error. RMSE gives more weight to large errors. R² measures how much of the variation in measured power the model explains.
 
-Pada seluruh 6.866 pengamatan uji, termasuk 272 yang disisihkan, RMSE mencapai 310,80 kW. Penyaringan memakai daya aktual, sehingga tiga masukan aplikasi saja tidak dapat memastikan kondisi operasi normal. Lihat [dokumentasi penelitian](research/README.md) untuk metode, grafik, dan [hasil evaluasi lengkap](research/05-testing/README.md).
+**Why does the full-set RMSE rise to 310.80 kW?** The filters use measured power to identify unusually low output for a given wind speed. The 272 excluded observations account for 90.44% of the full test set’s squared error. The three dashboard inputs alone cannot identify downtime, maintenance or curtailment. Interpret the estimate as potential power under normal operation.
 
-## Menjalankan aplikasi lokal
+![Model evaluation tab with measured versus predicted power and residuals by wind speed](docs/screenshots/evaluation.png)
 
-Gunakan Node.js 20.19+ pada seri 20 atau Node.js 22.12+ dengan npm, serta Python 3.10+ untuk API dan alat verifikasi. API memakai pustaka standar Python.
+In **Evaluasi Model**, switch between the filtered test set and the 8–12 m/s subset. A point above zero in the residual plot means the model underestimated output. The dashboard uses **measured − predicted**. The research CSVs use the opposite sign for prediction error. MAE and RMSE are unchanged by that choice.
 
-**Setelah clone**, ambil model 5F secara terpisah dari paket 6F dan simpan di `api/model/forest-5f.gz`. Git mengabaikan model ini. Pasang dependensi frontend dengan `npm.cmd ci` dari root proyek. Buka dua terminal PowerShell di direktori tersebut dan biarkan keduanya berjalan.
+[Full evaluation](research/05-testing/README.md) · [Filter comparison](research/05-testing/results/comparison.csv) · [Impact of filtering](docs/figures/dampak-filter.png)
 
-1. `python api/predict.py` menjalankan API pada `127.0.0.1:8765`.
-2. `npm.cmd run dev` menjalankan frontend. Buka URL lokal yang ditampilkan Vite, biasanya [localhost:5173](http://localhost:5173).
+## How the model was selected
 
-Vite meneruskan `POST /api/predict` ke API. Mulai ulang API setelah mengganti model agar cache kurva diperbarui.
+The dataset contains 50,530 records from a [10-minute sampling schedule](research/01-exploration/README.md) with 2,030 missing intervals. The target is LV active power in kW. The theoretical power curve serves as a visual reference. Speed enters the model directly, while direction and month each become a sine–cosine pair, giving **five features**.
 
-## Struktur proyek
+Within each month, days 12–15 were reserved for validation and days 17–20 for testing. Days 11, 16 and 21 separated the blocks. The remaining days supplied training data. Filtering thresholds were learned from training data. The final split contained 30,348 training, 6,188 validation and 6,594 test observations.
 
-| Lokasi | Isi |
-| --- | --- |
-| `src/App.tsx`, `src/angin/` | Antarmuka, validasi masukan, dan permintaan prediksi |
-| `src/turbin3d/` | Turbin Three.js, animasi angin, dan kontrol kamera |
-| `src/grafik/` | Kurva daya, grafik evaluasi ECharts, dan data uji |
-| `api/` | Server Python dan model lokal |
-| `tests/`, `tools/` | Tes API dan browser, verifikasi kurva, audit, dan alat ekspor model |
-| [research/](research/README.md) | Enam tahap riset, [data sumber](research/data/README.md), [rekap metrik 5F](research/05-testing/metrik_5f.csv), dan [catatan reproduksi](research/REPRODUKSI.md) |
-| `docs/figures/` | Grafik pilihan untuk dokumentasi riset |
+| Model | Validation RMSE (kW) |
+| --- | ---: |
+| Linear regression | 384.91 |
+| Polynomial regression, degree 11 | 104.85 |
+| Decision tree | 100.97 |
+| **Random forest** | **94.06** |
 
-## Pengujian dan build
+The selected forest uses 200 trees, a minimum of 10 samples per leaf and 80% of features per split. All splits cover the same year. Performance on a different turbine or a future year remains unverified.
 
-Jalankan dari root proyek. Audit memeriksa nama dan lokasi berkas, ukuran JS di `dist/`, dan metrik evaluasi. Tinjau juga isi perubahan sebelum commit karena audit tidak memeriksa seluruh kemungkinan kredensial.
+<details>
+<summary>View the original research figures</summary>
+
+![Measured power compared with the theoretical power curve](docs/figures/kurva-teoretis.png)
+
+![Validation MAE, RMSE and R² for the four models](docs/figures/perbandingan-model.png)
+
+![Measured and predicted power across wind speeds on the test set](docs/figures/kurva-uji.png)
+
+</details>
+
+## Run locally
+
+Use Node.js 20.19+ on the 20.x line or 22.12+, npm and Python 3.10+. The prediction API uses the Python standard library. Commands below use Windows PowerShell.
+
+```powershell
+git clone --branch development https://github.com/nabilfattan/Wind-Turbine-Power-Prediction.git
+Set-Location Wind-Turbine-Power-Prediction
+npm.cmd ci
+```
+
+**The API needs a model file that Git excludes.** Place the exported 5F model from the 6F package at `api/model/forest-5f.gz`. If you have the original dataset instead, follow [Reproduce the model](#reproduce-the-model). You can check the saved evaluation metrics without either file using `python research/verify.py`.
+
+Open two terminals at the repository root.
+
+| Terminal | Command | Expected result |
+| --- | --- | --- |
+| 1 | `python api/predict.py` | API listening on 127.0.0.1 port 8765 |
+| 2 | `npm.cmd run dev` | Vite prints the local URL, usually [localhost:5173](http://localhost:5173) |
+
+Vite forwards prediction requests to Python. Restart the API after replacing the model to clear cached curves.
+
+<details>
+<summary>Test the prediction API directly</summary>
+
+```powershell
+$body = @{ kecepatan = 10; arah = 90; bulan = 5 } | ConvertTo-Json
+$result = Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:8765/api/predict' -ContentType 'application/json' -Body $body
+$result | Select-Object daya, persen, indeks
+$result.kurva.Count
+```
+
+Expect approximately 2,234.55 kW in `daya`, 62.07 in `persen` and index 100 in `indeks`. The 251 entries in `kurva` cover 0–25 m/s at 0.1 m/s intervals for the requested direction and month.
+
+</details>
+
+## Reproduce the model
+
+Skip this section if you already have the exported 5F model. The commands below train the selected random forest configuration and export it for the API.
+
+Place the original [T1.csv data](research/data/README.md) at `research/data/T1.csv`. Use Python 3.12 and the [pinned research dependencies](research/requirements.txt) in a fresh research workspace. The export script refuses to overwrite an existing API model.
+
+```powershell
+py -3.12 -m venv research/.venv
+$py = ".\research\.venv\Scripts\python.exe"
+& $py -m pip install -r research/requirements.txt
+$env:MPLBACKEND = "Agg"
+& $py research/run.py tahap5b
+& $py research/verify.py
+& $py research/run.py tahap6
+```
+
+After the model is saved, type `q` at the speed prompt. Export the trusted local model for the Python API.
+
+```powershell
+New-Item -ItemType Directory -Force api/model | Out-Null
+& $py tools/ekspor_5f.py research/.local/model/ristie_rf_5f.joblib api/model/forest-5f.gz
+```
+
+For the complete experiment sequence, including the 96-configuration search and error analysis, see the [research guide](research/README.md) and [reproduction notes](research/REPRODUKSI.md) in Indonesian.
+
+## Tests and build
 
 ```powershell
 python -m unittest discover -s tests -p test_api_5f.py -v
@@ -55,32 +133,49 @@ python research/verify.py
 python research/05-testing/rekap_5f.py
 npm.cmd run lint
 npm.cmd run build
-python tools/audit_6g.py
 git diff --check
 git diff --cached --check
 git status --short
 ```
 
-Tanpa argumen, `run.py` menampilkan daftar skrip. `verify.py` memeriksa metrik dashboard terhadap acuan 5F dan membandingkan setiap baris bila hasil lokal 5B tersedia. Bandingkan keluaran `rekap_5f.py` dengan `research/05-testing/metrik_5f.csv`. Ketiga perintah ini tidak melatih ulang model.
+The API tests require the exported forest. With no arguments, `research/run.py` lists the research scripts. The research checks read the dashboard’s saved predictions. If local 5B results exist, verification also compares all 6,594 rows. Compare the output of `rekap_5f.py` with the [saved metrics by wind speed](research/05-testing/metrik_5f.csv).
 
-Jika tersedia cadangan 12 tabel lama, jalankan `python tools/cek_kurva.py "jalur-folder-cadangan"` untuk membandingkan 1.084.320 titik dengan model. Simpan cadangan di luar repositori.
+After building, run `python tools/audit_6g.py` on the `development` branch to check bundle sizes, evaluation metrics and repository layout. Review the changes for sensitive content separately.
 
-### Uji browser dengan Playwright
+<details>
+<summary>Browser tests and curve verification</summary>
 
-Setelah build, biarkan API di terminal pertama aktif. Di terminal kedua, jalankan `npm.cmd run preview -- --host 127.0.0.1 --port 4173 --strictPort`. Vite meneruskan permintaan prediksi dari preview ke API lokal.
+Keep the API running. After building, start the preview in a second terminal.
 
-Di terminal ketiga, siapkan lingkungan uji terpisah sekali saja dari root proyek.
+```powershell
+npm.cmd run preview -- --host 127.0.0.1 --port 4173 --strictPort
+```
+
+In a third terminal, run the browser checks against the [local preview](http://127.0.0.1:4173/). The first three commands set up the test environment once.
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install playwright
 .\.venv\Scripts\python.exe -m playwright install chromium
+.\.venv\Scripts\python.exe tests/e2e_6h.py
 ```
 
-Jalankan `.\.venv\Scripts\python.exe tests/e2e_6h.py`. Tes memakai Chromium pada 1366 × 768, 390 × 844, dan 320 × 600 dengan animasi dikurangi. Prediksi yang berhasil berasal dari API lokal. Tes menyimulasikan respons 503 di browser untuk memeriksa pesan galat dan pemulihan. Jika port preview berubah, atur `$env:RISTIE_URL` ke URL preview lokal yang sesuai.
+The tests cover desktop and two mobile sizes, including recovery from simulated HTTP 503 errors. Set `$env:RISTIE_URL` if using another local preview URL. Check camera controls, animation, fullscreen and compass keyboard navigation separately with motion enabled.
 
-Untuk memeriksa animasi, buka [preview lokal](http://127.0.0.1:4173/) dengan animasi aktif. Ubah arah angin sebelum menekan **Prediksi daya** dan amati aliran angin serta putaran rotor. Coba kontrol kamera, jeda, layar penuh, dan navigasi dengan Tab serta tombol panah pada kompas.
+If you have the 12 archived preview tables, run `python tools/cek_kurva.py "path-to-backup"` to compare 1,084,320 points. Keep the backup outside the repository.
 
-## Sebelum publikasi
+</details>
 
-Sediakan model 5F secara privat untuk server Python sebelum deployment. Jangan masukkan model atau berkas pelatihan ke bundel frontend. Data uji `src/grafik/uji-5f.json` ikut dalam bundel Evaluasi Model dan dapat diakses pengunjung jika aplikasi dipublikasikan. Pastikan izin publikasi data sudah sesuai.
+## Project structure
+
+| Location | Responsibility |
+| --- | --- |
+| [src/App.tsx](src/App.tsx) and [src/angin](src/angin/) | React and TypeScript interface, input validation and API requests |
+| [src/turbin3d](src/turbin3d/) | Three.js turbine, wind animation and camera controls |
+| [src/grafik](src/grafik/) | ECharts power curve, evaluation plots and test data |
+| [api/predict.py](api/predict.py) | Python inference and curve caching |
+| [research](research/README.md) | Data analysis, preprocessing, training, evaluation and export |
+| [docs/figures](docs/figures/) and [docs/screenshots](docs/screenshots/) | Selected research figures and dashboard screenshots |
+| [tests](tests/) and [tools](tools/) | Browser and API tests, model conversion and verification |
+
+**Before publishing**, provision the exported model privately on the Python server and route `POST /api/predict` to it. Keep model files and training data out of the frontend build. The evaluation tab ships its test records to browsers, so confirm redistribution rights for those records before public release.
