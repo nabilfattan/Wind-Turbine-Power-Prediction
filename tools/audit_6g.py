@@ -21,7 +21,9 @@ def git(*args):
 def excluded(path):
     path = Path(path.lower())
     return (path.name.endswith((".joblib", ".bin", ".pyc", ".pkl", ".pem", ".key"))
-            or path.name == "forest-5f.gz"
+            or path.name in {"forest-5f.gz", "t1.csv"}
+            or "research/.local/" in path.as_posix()
+            or (path.as_posix().startswith("api/model/") and path.name != ".gitkeep")
             or (path.name.startswith(".env") and path.name != ".env.example")
             or bool(set(path.parts) & {"node_modules", ".venv", "__pycache__", "pratinjau-5f"}))
 
@@ -30,7 +32,6 @@ def repository():
     check(not git("rev-parse", "--show-prefix").strip(), "Jalankan dari root repo.")
     branch = git("branch", "--show-current").strip()
     print("Branch", branch)
-    check(branch == "development", "Periksa branch aktif.")
     names = git("ls-files", "-z", "--cached", "--others", "--exclude-standard").split("\0")
     for name in filter(None, names):
         check(not excluded(name) and not name.lower().startswith("dist/"),

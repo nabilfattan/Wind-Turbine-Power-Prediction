@@ -120,7 +120,7 @@ export default function Evaluasi({ repo }: { repo: string }) {
           perawatan. Rentang 8–12 m/s mencakup 8 m/s dan mengecualikan 12 m/s.
         </p>
         <a
-          href={repo + '/tree/development/research'}
+          href={repo + '/tree/main/research'}
           target="_blank"
           rel="noopener noreferrer"
         >
