@@ -40,7 +40,7 @@ In **Evaluasi Model**, switch between the filtered test set and the 8–12 m/s s
 
 ## How the model was selected
 
-The dataset contains 50,530 records from a [10-minute sampling schedule](research/01-exploration/README.md) with 2,030 missing intervals. The target is LV active power in kW. The theoretical power curve serves as a visual reference. Speed enters the model directly, while direction and month each become a sine–cosine pair, giving **five features**.
+[Wind Turbine Scada Dataset](https://www.kaggle.com/datasets/berkerisen/wind-turbine-scada-dataset) by Berk Erisen (Kaggle, version 3) contains 50,530 records from a [10-minute sampling schedule](research/01-exploration/README.md) with 2,030 missing intervals. The target is LV active power in kW. The theoretical power curve serves as a visual reference. Speed enters the model directly, while direction and month each become a sine–cosine pair, giving **five features**.
 
 Within each month, days 12–15 were reserved for validation and days 17–20 for testing. Days 11, 16 and 21 separated the blocks. The remaining days supplied training data. Filtering thresholds were learned from training data. The final split contained 30,348 training, 6,188 validation and 6,594 test observations.
 
@@ -69,12 +69,12 @@ The selected forest uses 200 trees, a minimum of 10 samples per leaf and 80% of 
 Use Node.js 20.19+ on the 20.x line or 22.12+, npm and Python 3.10+. The prediction API uses the Python standard library. Commands below use Windows PowerShell.
 
 ```powershell
-git clone --branch development https://github.com/nabilfattan/Wind-Turbine-Power-Prediction.git
+git clone https://github.com/nabilfattan/Wind-Turbine-Power-Prediction.git
 Set-Location Wind-Turbine-Power-Prediction
 npm.cmd ci
 ```
 
-**The API needs a model file that Git excludes.** Place the exported 5F model from the 6F package at `api/model/forest-5f.gz`. If you have the original dataset instead, follow [Reproduce the model](#reproduce-the-model). You can check the saved evaluation metrics without either file using `python research/verify.py`.
+**The API needs a model file that Git excludes.** If you already have the exported forest, place it at `api/model/forest-5f.gz`. Otherwise, [download the source data](research/data/README.md), [train and export the model](#reproduce-the-model), then return here. You can check the saved evaluation metrics without either file using `python research/verify.py`.
 
 Open two terminals at the repository root.
 
@@ -140,7 +140,7 @@ git status --short
 
 The API tests require the exported forest. With no arguments, `research/run.py` lists the research scripts. The research checks read the dashboard’s saved predictions. If local 5B results exist, verification also compares all 6,594 rows. Compare the output of `rekap_5f.py` with the [saved metrics by wind speed](research/05-testing/metrik_5f.csv).
 
-After building, run `python tools/audit_6g.py` on the `development` branch to check bundle sizes, evaluation metrics and repository layout. Review the changes for sensitive content separately.
+After building, run `python tools/audit_6g.py` to check bundle sizes, evaluation metrics and repository layout. Review the changes for sensitive content separately.
 
 <details>
 <summary>Browser tests and curve verification</summary>
@@ -178,4 +178,8 @@ If you have the 12 archived preview tables, run `python tools/cek_kurva.py "path
 | [docs/figures](docs/figures/) and [docs/screenshots](docs/screenshots/) | Selected research figures and dashboard screenshots |
 | [tests](tests/) and [tools](tools/) | Browser and API tests, model conversion and verification |
 
-**Before publishing**, provision the exported model privately on the Python server and route `POST /api/predict` to it. Keep model files and training data out of the frontend build. The evaluation tab ships its test records to browsers, so confirm redistribution rights for those records before public release.
+## Data use and deployment
+
+Kaggle lists the dataset license as **Unknown**. The repository includes 6,594 evaluation rows with measured power, speed, month and model predictions. Browsers receive those rows when visitors open the evaluation tab. Confirm redistribution rights with the data owner before deploying the dashboard. See [dataset provenance and checksum](research/data/README.md).
+
+Provision the exported forest privately on the Python server and route `POST /api/predict` to it. Keep the model and raw training data out of the frontend build.
